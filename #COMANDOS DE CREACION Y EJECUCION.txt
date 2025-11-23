@@ -1,0 +1,31 @@
+#COMANDOS DE CREACION Y EJECUCION
+
+#Se crea una carpeta en el sistema HDFS utilizando el comando
+hdfs dfs -mkdir /Tarea32
+
+#Se descarga el dataset
+wget https://www.datos.gov.co/resource/gt2j-8ykr.csv
+
+
+#Se actualiza a .2 puesto de que se descargo 2 veces el dataset gt2j-8ykr.csv.2
+
+#Se mueve el dataset a la carpeta 
+hdfs dfs -put /home/hadoop/gt2j-8ykr.csv.2 /Tarea32
+
+#Se crea un archivo de python con extension .py
+nano tarea32.py
+
+#Se ejecuta elarchivo de python con extension .py
+python3 tarea32.py
+
+#Se crea el productor encargado de tomar los datos desde alguna fuente - Los convierte en mensajes - Los publica en un tópico de Kafka
+productor.py
+
+#Se crea el consumidor encargado de conectarse a Kafka - Lee los mensajes en tiempo real - Los procesa (por ejemplo, con Spark Structured Streaming)- Puede almacenarlos, analizarlos y mostrarlos
+consumidor.py
+
+#Se ejecuta el productor
+python3 productor.py
+
+#Se ejecuta el consumidor
+spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3 consumidor.py

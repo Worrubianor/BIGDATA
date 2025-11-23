@@ -1,0 +1,64 @@
+#ANALISIS EXPLORATORIO DE DATOS
+
+# Importamos librerías necesarias
+from pyspark.sql import SparkSession, functions as F
+
+# Inicializamos la sesión de Spark
+spark = SparkSession.builder.appName('Tarea32').getOrCreate()
+
+# Ruta del archivo en HDFS
+file_path = 'hdfs://localhost:9000/Tarea32/gt2j-8ykr.csv.2'
+
+# Leemos el archivo CSV
+df = (
+    spark.read.format('csv')
+    .option('header', 'true')
+    .option('inferSchema', 'true')  # Infiriendo tipos automáticamente
+    .load(file_path)
+)
+
+# Imprimir esquema para ver las columnas y sus tipos
+df.printSchema()
+
+# Mostrar primeras filas del dataset
+print("\n Primeras filas del DataFrame:")
+df.show(10)
+
+# Estadísticas básicas del dataset
+print("\n Estadísticas generales del DataFrame:")
+df.summary().show()
+
+# ===============================
+# CONSULTAS DE ANÁLISIS
+# ===============================
+
+# 1 Filtrar casos por edad mayor a 65
+print("\n Casos con edad mayor a 65:\n")
+df_mayores = df.filter(F.col('edad') > 65).select(
+    'id_de_caso', 'edad', 'sexo', 'ciudad_municipio_nom', 'estado'
+)
+df_mayores.show()
+
+# 2 Contar casos por estado (Leve, Recuperado, Fallecido, etc.)
+print("\n Cantidad de casos por estado:\n")
+casos_estado = df.groupBy('estado').count()
+casos_estado.show()
+
+# 3 Casos ordenados por edad (descendente)
+print("\n Casos ordenados por edad (mayores primero):\n")
+df_sorted = df.orderBy(F.col("edad").desc())
+df_sorted.show()
+
+# 4 Número de casos por ciudad
+print("\n Total de casos por ciudad:\n")
+casos_ciudad = df.groupBy('ciudad_municipio_nom').count().orderBy(F.col("count").>
+casos_ciudad.show()
+
+# 5 Filtrar casos recuperados y mostrar fechas clave
+print("\n Casos marcados como 'Recuperado':\n")
+recuperados = df.filter(F.col('recuperado') == "Recuperado").select(
+    "id_de_caso", "fecha_inicio_sintomas", "fecha_diagnostico", "fecha_recuperado"
+)
+recuperados.show()
+
+
